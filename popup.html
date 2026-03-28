@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>TikTok Pipeline</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- ─── Header ─────────────────────────── -->
+  <header>
+    <div class="logo">⚡ TikTok Pipeline</div>
+    <div class="header-actions">
+      <button id="btn-reset" class="btn-icon" title="Réinitialiser tout">🗑️</button>
+    </div>
+  </header>
+
+  <!-- ─── Settings ───────────────────────── -->
+  <div class="settings-bar">
+    <label>Histoires: <input type="number" id="numStories" value="20" min="1" max="50" /></label>
+    <label>Scènes: <input type="number" id="numScenes" value="10" min="1" max="30" /></label>
+  </div>
+
+  <!-- ═══ STEP 1: Claude Ideas ═══ -->
+  <section class="step" id="step1">
+    <div class="step-header" data-toggle="step1-body">
+      <div class="step-num">1</div>
+      <div class="step-info">
+        <h3>Claude — Idées</h3>
+        <p>Générer des idées d'histoires</p>
+      </div>
+      <span class="status-badge" id="step1-status">Prêt</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="step-body" id="step1-body">
+      <!-- Prompt -->
+      <div class="field-group">
+        <div class="field-label">
+          <span>Prompt</span>
+          <div class="field-actions">
+            <button class="btn-sm" data-copy="step1-prompt" title="Copier">📋</button>
+            <button class="btn-sm" data-paste="step1-prompt" title="Coller">📥</button>
+          </div>
+        </div>
+        <textarea id="step1-prompt" rows="3" placeholder="Le prompt sera envoyé à Claude...">Lance l'étape 1 : génère 20 idées d'histoires virales.</textarea>
+      </div>
+
+      <!-- Action -->
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-step1">▶ Lancer Étape 1</button>
+      </div>
+
+      <!-- Result -->
+      <div class="field-group" id="step1-result" style="display:none">
+        <div class="field-label">
+          <span>Résultat — Idées</span>
+          <div class="field-actions">
+            <button class="btn-sm" data-copy="step1-ideas" title="Copier">📋</button>
+          </div>
+        </div>
+        <textarea id="step1-ideas" rows="8" readonly></textarea>
+      </div>
+
+      <!-- Choice -->
+      <div class="choice-row" id="step1-choice-row" style="display:none">
+        <label>Histoire n° :</label>
+        <input type="number" id="storyChoice" min="1" max="50" value="1" />
+        <button class="btn-accent" id="btn-choose">✅ Valider</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STEP 2: Claude Scenes ═══ -->
+  <section class="step" id="step2">
+    <div class="step-header" data-toggle="step2-body">
+      <div class="step-num">2</div>
+      <div class="step-info">
+        <h3>Claude — Scènes</h3>
+        <p>Développer en scènes JSON</p>
+      </div>
+      <span class="status-badge" id="step2-status">Prêt</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="step-body" id="step2-body">
+      <!-- Prompt -->
+      <div class="field-group">
+        <div class="field-label">
+          <span>Prompt</span>
+          <div class="field-actions">
+            <button class="btn-sm" data-copy="step2-prompt" title="Copier">📋</button>
+            <button class="btn-sm" data-paste="step2-prompt" title="Coller">📥</button>
+          </div>
+        </div>
+        <textarea id="step2-prompt" rows="4" placeholder="Sera envoyé à Claude...">Je choisis l'histoire n°1. Lance l'étape 2 avec 10 scènes minimum.
+
+IMPORTANT : Réponds UNIQUEMENT avec un bloc de code JSON.</textarea>
+      </div>
+
+      <!-- Action -->
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-step2">▶ Lancer Étape 2</button>
+      </div>
+
+      <!-- Result : JSON scènes -->
+      <div class="field-group" id="step2-result" style="display:none">
+        <div class="field-label">
+          <span>Résultat — Scènes JSON</span>
+          <div class="field-actions">
+            <button class="btn-sm" data-copy="step2-scenes" title="Copier">📋</button>
+          </div>
+        </div>
+        <textarea id="step2-scenes" rows="8"></textarea>
+      </div>
+
+      <!-- Manual paste -->
+      <div class="field-group">
+        <div class="field-label">
+          <span>OU Coller du JSON manuellement</span>
+          <div class="field-actions">
+            <button class="btn-sm" data-paste="step2-manual" title="Coller">📥</button>
+          </div>
+        </div>
+        <textarea id="step2-manual" rows="3" placeholder='Colle ton JSON ici : [{"scene":1, "image_prompt":"...", "video_prompt":"..."}]'></textarea>
+        <button class="btn-accent btn-sm-full" id="btn-load-json">📂 Charger ce JSON</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STEP 3: ImageFX ═══ -->
+  <section class="step" id="step3">
+    <div class="step-header" data-toggle="step3-body">
+      <div class="step-num">3</div>
+      <div class="step-info">
+        <h3>ImageFX — Images</h3>
+        <p>Générer une image par scène</p>
+      </div>
+      <span class="status-badge" id="step3-status">Prêt</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="step-body" id="step3-body">
+      <div id="step3-scenes-list" class="scenes-list">
+        <p class="placeholder-text">Charge d'abord les scènes (étape 2)</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-step3">▶ Lancer Toutes les Images</button>
+      </div>
+      <div id="step3-progress"></div>
+    </div>
+  </section>
+
+  <!-- ═══ STEP 4: Grok ═══ -->
+  <section class="step" id="step4">
+    <div class="step-header" data-toggle="step4-body">
+      <div class="step-num">4</div>
+      <div class="step-info">
+        <h3>Grok — Vidéos</h3>
+        <p>Animer chaque image en vidéo</p>
+      </div>
+      <span class="status-badge" id="step4-status">Prêt</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="step-body" id="step4-body">
+      <div id="step4-scenes-list" class="scenes-list">
+        <p class="placeholder-text">Charge d'abord les scènes (étape 2)</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-step4">▶ Lancer Toutes les Vidéos</button>
+      </div>
+      <div id="step4-progress"></div>
+    </div>
+  </section>
+
+  <!-- ─── Journal ──────────────────────── -->
+  <div class="log-section">
+    <div class="field-label">
+      <span>📜 Journal</span>
+      <div class="field-actions">
+        <button class="btn-sm" id="btn-clear-log" title="Effacer">🗑️</button>
+      </div>
+    </div>
+    <div id="log" class="log-box"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
